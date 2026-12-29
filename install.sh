@@ -1,8 +1,8 @@
 #!/bin/sh
 # Installs Vein's panel on this server: downloads Vein, checks its signature, and starts the setup, which asks before
 # it changes anything. Running it again updates Vein. Relays and machines join with the command the panel shows.
-# usage: curl -fsSL https://raw.githubusercontent.com/DzigiBauk/vein-releases/main/install.sh | sudo sh -s -- ADDRESS
-# ADDRESS is the panel's, such as vein.example.com. What follows it goes to: vein master setup
+# usage: curl -fsSL https://raw.githubusercontent.com/DzigiBauk/vein-releases/main/install.sh | sudo sh
+# Options for `vein master setup` go after it: ... | sudo sh -s -- --url https://vein.example.com
 set -eu
 VERSION=0.1.0-beta.1
 FROM="https://github.com/DzigiBauk/vein-releases/releases/download/v$VERSION"
@@ -16,12 +16,6 @@ stop() { echo "$*" >&2; exit 1; }
 
 # In a function, so that half a download of this script does nothing.
 main() {
-  address="${1:-}"; [ $# = 0 ] || shift
-  address="${address#https://}"; address="${address%/}"
-  case "$address" in
-    ""|-*) stop "Say what the panel's address will be: sh -s -- vein.example.com" ;;
-    *[!A-Za-z0-9.-]*) stop "$address isn't an address like vein.example.com" ;;
-  esac
   [ "$(uname -s) $(uname -m)" = "Linux x86_64" ] || stop "Vein needs 64-bit x86 Linux, and this is $(uname -s) $(uname -m)."
   [ "$(id -u)" = 0 ] || stop "This needs root: put sudo before sh."
   for role in relay machine; do
@@ -42,8 +36,6 @@ main() {
   mv -f "$tmp/vein" "$BIN"; mv -f "$tmp/vein.sig" "$BIN.sig"
   rm -rf "$tmp"
 
-  # The relay and the machines look for the master at the same name, unless told otherwise.
-  case " $* " in *" --link-host "*) ;; *) set -- --link-host "$address" "$@" ;; esac
-  "$BIN" master setup --url "https://$address" "$@"
+  "$BIN" master setup "$@"
 }
 main "$@"

@@ -6,13 +6,13 @@ Vein is a self-hosted tunnel for websites, APIs and game servers. They keep runn
 
 ## Install
 
-On the server for the panel, with your own address:
+On the server for the panel, once its address, such as vein.example.com, points to it:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/DzigiBauk/vein-releases/main/install.sh | sudo sh -s -- vein.example.com
+curl -fsSL https://raw.githubusercontent.com/DzigiBauk/vein-releases/main/install.sh | sudo sh
 ```
 
-It asks before it changes anything. The panel then shows the command for each relay and machine.
+It asks for that address, and before it changes anything. The panel then shows the command for each relay and machine.
 
 You need 64-bit x86 Linux: Ubuntu 22.04, Debian 12 or newer. The panel, the relay and each machine need a server or computer of their own.
 
