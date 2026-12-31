@@ -14,7 +14,7 @@ curl -fsSL https://raw.githubusercontent.com/DzigiBauk/vein-releases/main/instal
 
 It asks for that address, and before it changes anything. The panel then shows the command for each relay and machine.
 
-You need 64-bit x86 Linux: Ubuntu 22.04, Debian 12 or newer. The panel, the relay and each machine need a server or computer of their own.
+You need 64-bit x86 or ARM Linux: Ubuntu 22.04, Debian 12 or newer. The panel, the relay and each machine need a server or computer of their own.
 
 To remove Vein from a server: `sudo vein uninstall`.
 
