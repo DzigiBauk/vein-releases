@@ -1,6 +1,7 @@
 #!/bin/sh
-# Installs Vein's panel on this server: downloads Vein, checks its signature, and starts the setup, which asks before
-# it changes anything. Running it again updates Vein. On a relay or machine it updates that server instead.
+# Installs Vein's panel on this server: downloads Vein, checks its signature and version, puts the program and its
+# signature in place, and starts the setup, which asks before it changes anything else. Running it again updates
+# Vein. On a relay or machine it updates that server instead.
 # Relays and machines join with the command the panel shows.
 # usage: curl -fsSL https://raw.githubusercontent.com/DzigiBauk/vein-releases/main/install.sh | sudo sh
 # Options for `vein master setup` go after it: ... | sudo sh -s -- --url https://vein.example.com
@@ -59,17 +60,29 @@ main() {
   openssl dgst -sha256 -verify "$tmp/key" -signature "$tmp/vein.sig" "$tmp/vein" > /dev/null 2>&1 ||
     stop "The download's signature is wrong, so it wasn't installed."
   chmod 755 "$tmp/vein"; chmod 644 "$tmp/vein.sig"
-  "$tmp/vein" version > /dev/null 2>&1 || stop "Vein doesn't run on this system. It needs 64-bit x86 or ARM Linux: Ubuntu 22.04, Debian 12 or newer."
+  got=$("$tmp/vein" version 2> /dev/null) || stop "Vein doesn't run on this system. It needs 64-bit x86 or ARM Linux: Ubuntu 22.04, Debian 12 or newer."
+  if [ "$got" != "$VERSION" ]; then
+    stop "The downloaded program says it is ${got:-nothing}, not $VERSION, so it wasn't installed."
+  fi
+  sync "$tmp/vein" || true
+  sync "$tmp/vein.sig" || true
   if [ -n "$role" ]; then
     rm -f "$BIN.sig"
+    sync "$(dirname "$BIN")" || true
     mv -f "$tmp/vein" "$BIN"
+    sync "$(dirname "$BIN")" || true
     rm -rf "$tmp"
     status=0
     "$BIN" "$role" setup || status=$?
     systemctl restart "vein-$role" || stop "Vein $VERSION is installed, but restarting vein-$role failed. See: systemctl status vein-$role"
     exit "$status"
   fi
-  mv -f "$tmp/vein" "$BIN"; mv -f "$tmp/vein.sig" "$BIN.sig"
+  rm -f "$BIN.sig"
+  sync "$(dirname "$BIN")" || true
+  mv -f "$tmp/vein" "$BIN"
+  sync "$(dirname "$BIN")" || true
+  mv -f "$tmp/vein.sig" "$BIN.sig"
+  sync "$(dirname "$BIN")" || true
   rm -rf "$tmp"
 
   "$BIN" master setup "$@"
