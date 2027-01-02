@@ -6,7 +6,7 @@
 # usage: curl -fsSL https://raw.githubusercontent.com/DzigiBauk/vein-releases/main/install.sh | sudo sh
 # Options for `vein master setup` go after it: ... | sudo sh -s -- --url https://vein.example.com
 set -eu
-VERSION=0.1.0-beta.3
+VERSION=0.1.0-beta.4
 FROM="https://github.com/DzigiBauk/vein-releases/releases/download/v$VERSION"
 KEY='-----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4Hun5rotfyH43RPoE3lQUZEKCGAR
