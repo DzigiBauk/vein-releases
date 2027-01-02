@@ -6,7 +6,7 @@
 # usage: curl -fsSL https://raw.githubusercontent.com/DzigiBauk/vein-releases/main/install.sh | sudo sh
 # Options for `vein master setup` go after it: ... | sudo sh -s -- --url https://vein.example.com
 set -eu
-VERSION=0.1.0-beta.2
+VERSION=0.1.0-beta.3
 FROM="https://github.com/DzigiBauk/vein-releases/releases/download/v$VERSION"
 KEY='-----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4Hun5rotfyH43RPoE3lQUZEKCGAR
@@ -62,7 +62,7 @@ main() {
   chmod 755 "$tmp/vein"; chmod 644 "$tmp/vein.sig"
   got=$("$tmp/vein" version 2> /dev/null) || stop "Vein doesn't run on this system. It needs 64-bit x86 or ARM Linux: Ubuntu 22.04, Debian 12 or newer."
   if [ "$got" != "$VERSION" ]; then
-    stop "The downloaded program says it is ${got:-nothing}, not $VERSION, so it wasn't installed."
+    stop "Version mismatch: got ${got:-unknown}, expected $VERSION. Not installed."
   fi
   sync "$tmp/vein" || true
   sync "$tmp/vein.sig" || true
